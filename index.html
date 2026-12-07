@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111111">\n<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#111111">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+
+<title>MAGNORA CONECTA — Protótipo v0.2</title>
+<style>
+:root{--bg:#0d0d0f;--p:#19191c;--g:#d8b45b;--gold:#f0d78d;--t:#f7f3e9;--m:#aaa69b;--l:#39363c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px system-ui,sans-serif}
+header{padding:15px;border-bottom:1px solid var(--l);position:sticky;top:0;background:#111113f5;z-index:3}
+.wrap,main{max-width:850px;margin:auto}.brand{color:var(--gold);font-weight:900;letter-spacing:2px}.tag{color:var(--m);font-size:10px;letter-spacing:1px}
+main{padding:18px 15px 90px}.hero{padding:22px;border:1px solid #65512b;border-radius:18px;background:linear-gradient(135deg,#292318,#171719)}
+.eyebrow{color:var(--g);font-size:11px;font-weight:800;letter-spacing:1px}.hero h1{font-size:29px;line-height:1.1;margin:9px 0}
+.muted{color:var(--m);font-size:13px}.title{display:flex;justify-content:space-between;align-items:center;margin:22px 0 10px}.title h2{font-size:17px;margin:0}
+.search,.row{display:flex;gap:8px;margin-top:12px}.row>*{flex:1;min-width:0}
+input,select,textarea{width:100%;min-width:0;background:#252529;border:1px solid #4a464e;border-radius:11px;padding:12px;color:white;font:inherit}
+textarea{min-height:76px;resize:vertical}label{display:block;color:var(--m);font-size:12px;margin:10px 0 4px}
+button{border:0;border-radius:11px;background:var(--g);color:#17130a;font-weight:800;padding:11px 14px;font:inherit;cursor:pointer}
+.secondary{background:#2b292e;color:white;border:1px solid var(--l)}.danger{background:#442626;color:#fff;border:1px solid #754040}
+.cats,.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cats{grid-template-columns:repeat(4,1fr)}
+.cat,.product,.panel{background:var(--p);border:1px solid var(--l);border-radius:14px;padding:12px}.cat{text-align:center;color:white;font-size:12px}.cat span{display:block;font-size:22px}.cat.active{border-color:var(--g)}
+.pic{height:82px;border-radius:9px;background:#302d29;display:grid;place-items:center;font-size:34px;margin-bottom:9px}
+.product h3{font-size:14px;margin:0}.price{color:var(--gold);font-weight:800}.meta{font-size:11px;color:var(--m);margin:6px 0 10px}
+.notice{padding:12px;border-radius:11px;border:1px solid #65512b;background:#211d15;color:#e5d7b5;font-size:12px;margin:15px 0}
+.panel{margin:12px 0}.panel h3{margin-top:0}.stack{display:grid;gap:4px}.hidden{display:none!important}
+nav{position:fixed;bottom:0;left:0;right:0;background:#171719f5;border-top:1px solid var(--l);display:flex;justify-content:center;z-index:5}
+nav>div{width:min(850px,100%);display:grid;grid-template-columns:repeat(4,1fr)}
+nav button{background:none;color:var(--m);border-radius:0;font-size:11px;padding:9px 2px}nav button.active{color:var(--gold)}nav b{display:block;font-size:18px;font-weight:500}
+.status{font-size:11px;color:var(--gold);margin-top:7px}footer{text-align:center;color:#777;font-size:11px;padding:20px}
+@media(min-width:650px){.products{grid-template-columns:repeat(3,1fr)}.hero h1{font-size:36px}}
+</style></head>
+<body>
+<header><div class="wrap"><div class="brand">MAGNORA CONECTA</div><div class="tag">CONECTANDO PESSOAS ÀS MELHORES OPORTUNIDADES</div></div></header>
+<main>
+<section id="home">
+ <div class="hero"><div class="eyebrow">JAGUARIBE • CEARÁ</div><h1>Encontre o que você procura.</h1><p class="muted">Pesquise produtos cadastrados na vitrine de demonstração.</p><div class="search"><input id="q" placeholder="Ex.: camisa, celular, tênis"><button onclick="searchProducts()">Buscar</button></div></div>
+ <div class="title"><h2>Explore categorias</h2><span class="muted">Escolha uma</span></div>
+ <div class="cats"><button class="cat" onclick="chooseCat('Eletrônicos',this)"><span>📱</span>Eletrônicos</button><button class="cat" onclick="chooseCat('Roupas',this)"><span>👕</span>Roupas</button><button class="cat" onclick="chooseCat('Calçados',this)"><span>👟</span>Calçados</button><button class="cat" onclick="chooseCat('Acessórios',this)"><span>⌚</span>Acessórios</button></div>
+ <div class="title"><h2 id="resultTitle">Vitrine de produtos</h2><span class="muted" id="count"></span></div><div class="products" id="products"></div>
+ <div class="notice">Esta é uma versão de teste. Produtos cadastrados aqui ficam somente neste navegador. Confirme preço e disponibilidade diretamente com a loja antes de qualquer compra.</div>
+</section>
+<section id="favorites" class="hidden"><div class="title"><h2>Seus favoritos</h2></div><div class="products" id="favlist"></div><p class="muted" id="emptyFav">Você ainda não salvou produtos.</p></section>
+<section id="merchant" class="hidden">
+ <div class="title"><h2>Área do comerciante</h2></div>
+ <div class="panel"><h3>Cadastrar produto de teste</h3><p class="muted">Use informações fictícias nesta demonstração. Não informe telefone pessoal, endereço residencial ou dados privados.</p>
+ <form id="productForm" class="stack">
+  <label for="pname">Nome do produto</label><input id="pname" maxlength="55" required placeholder="Ex.: Camisa básica">
+  <div class="row"><div><label for="pcat">Categoria</label><select id="pcat" required><option value="">Selecione</option><option>Eletrônicos</option><option>Roupas</option><option>Calçados</option><option>Acessórios</option><option>Variedades</option></select></div><div><label for="pprice">Preço (R$)</label><input id="pprice" type="number" min="0.01" max="999999" step="0.01" required placeholder="59,90"></div></div>
+  <label for="pshop">Nome da loja (exemplo)</label><input id="pshop" maxlength="50" required placeholder="Loja de demonstração">
+  <label for="pstatus">Disponibilidade</label><select id="pstatus"><option>Precisa confirmar</option><option>Disponível (informado pela loja)</option><option>Indisponível</option></select>
+  <button type="submit">Adicionar à vitrine de teste</button>
+  <div id="formStatus" class="status" role="status"></div>
+ </form></div>
+ <div class="panel"><h3>Produtos cadastrados neste aparelho</h3><p class="muted">Você pode remover um produto da demonstração. Isso não altera dados de nenhuma loja real.</p><div id="merchantProducts" class="stack"></div></div>
+ <div class="notice">Importante: ainda não existe conta de comerciante, servidor ou publicação online. O cadastro é local e demonstrativo.</div>
+</section>
+<section id="admin" class="hidden"><div class="title"><h2>Painel da equipe</h2></div><div class="panel"><h3>Resumo deste aparelho</h3><p class="muted" id="summary"></p><div class="notice">A área administrativa real precisará de login, permissões, proteção dos dados e banco de dados online. Esta prévia não possui autenticação.</div></div></section>
+<footer>MAGNORA CONECTA • Protótipo interativo v0.2</footer>
+</main>
+<nav><div><button class="active" onclick="showTab('home',this)"><b>⌂</b>Início</button><button onclick="showTab('favorites',this)"><b>♡</b>Favoritos</button><button onclick="showTab('merchant',this)"><b>▣</b>Comerciante</button><button onclick="showTab('admin',this)"><b>⚙</b>Equipe</button></div></nav>
+<script>
+const KEY='magnora_demo_products_v02',FKEY='magnora_demo_favorites_v02';
+const samples=[
+{id:1,name:'Celular demonstrativo',category:'Eletrônicos',price:999,shop:'Loja de exemplo',availability:'Precisa confirmar',emoji:'📱',sample:true},
+{id:2,name:'Camisa demonstrativa',category:'Roupas',price:59.9,shop:'Loja de exemplo',availability:'Precisa confirmar',emoji:'👕',sample:true},
+{id:3,name:'Tênis demonstrativo',category:'Calçados',price:129.9,shop:'Loja de exemplo',availability:'Precisa confirmar',emoji:'👟',sample:true}
+];
+let products=load(KEY,samples),favorites=load(FKEY,[]),category='';
+function load(k,fallback){try{let v=localStorage.getItem(k);return v?JSON.parse(v):fallback}catch(e){return fallback}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(products));localStorage.setItem(FKEY,JSON.stringify(favorites));return true}catch(e){return false}}
+function money(n){return Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
+function emoji(c){return ({'Eletrônicos':'📱','Roupas':'👕','Calçados':'👟','Acessórios':'⌚','Variedades':'🛍️'})[c]||'🛍️'}
+function card(p){return `<article class="product"><div class="pic">${p.emoji||emoji(p.category)}</div><h3>${escapeHTML(p.name)}</h3><div class="price">${money(p.price)}</div><div class="meta">${escapeHTML(p.shop)} • ${escapeHTML(p.category)}<br>${escapeHTML(p.availability||'Precisa confirmar')}${p.sample?'<br>Item fictício de demonstração':''}</div><button class="secondary" onclick="toggleFav(${p.id})">${favorites.includes(p.id)?'♥ Salvo':'♡ Favoritar'}</button></article>`}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(list=products){document.getElementById('products').innerHTML=list.length?list.map(card).join(''):'<p class="muted">Nenhum produto encontrado.</p>';document.getElementById('count').textContent=list.length+' itens'}
+function searchProducts(){let q=document.getElementById('q').value.toLowerCase().trim();render(products.filter(p=>(!category||p.category===category)&&(!q||(p.name+' '+p.category+' '+p.shop).toLowerCase().includes(q))));document.getElementById('resultTitle').textContent='Resultados da busca'}
+function chooseCat(c,b){category=category===c?'':c;document.querySelectorAll('.cat').forEach(x=>x.classList.remove('active'));if(category)b.classList.add('active');searchProducts()}
+function toggleFav(id){favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];save();searchProducts();renderFavorites()}
+function renderFavorites(){let list=products.filter(p=>favorites.includes(p.id));document.getElementById('favlist').innerHTML=list.length?list.map(card).join():'';document.getElementById('emptyFav').classList.toggle('hidden',list.length>0)}
+function renderMerchant(){let list=products.filter(p=>!p.sample);document.getElementById('merchantProducts').innerHTML=list.length?list.map(p=>`<div class="panel"><strong>${escapeHTML(p.name)}</strong><div class="muted">${money(p.price)} • ${escapeHTML(p.shop)} • ${escapeHTML(p.availability)}</div><button class="danger" style="margin-top:8px" onclick="removeProduct(${p.id})">Remover da demonstração</button></div>`).join():'<p class="muted">Nenhum produto cadastrado por enquanto.</p>'}
+function removeProduct(id){products=products.filter(p=>p.id!==id);favorites=favorites.filter(x=>x!==id);save();renderMerchant();searchProducts();renderFavorites();updateSummary()}
+function updateSummary(){document.getElementById('summary').textContent='Produtos na vitrine: '+products.length+' • Produtos cadastrados por você neste aparelho: '+products.filter(p=>!p.sample).length+' • Favoritos: '+favorites.length}
+document.getElementById('productForm').addEventListener('submit',e=>{e.preventDefault();let p={id:Date.now(),name:document.getElementById('pname').value.trim(),category:document.getElementById('pcat').value,price:Number(document.getElementById('pprice').value),shop:document.getElementById('pshop').value.trim(),availability:document.getElementById('pstatus').value,emoji:emoji(document.getElementById('pcat').value),sample:false};if(!p.name||!p.category||!p.shop||!Number.isFinite(p.price)||p.price<=0)return;products.unshift(p);let ok=save();document.getElementById('formStatus').textContent=ok?'Produto adicionado à vitrine deste aparelho.':'Produto adicionado nesta sessão, mas o navegador não permitiu salvar. Anote que os dados podem sumir ao fechar.';e.target.reset();renderMerchant();searchProducts();updateSummary()});
+function showTab(id,b){['home','favorites','merchant','admin'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');if(id==='favorites')renderFavorites();if(id==='merchant')renderMerchant();if(id==='admin')updateSummary()}
+render();renderMerchant();renderFavorites();updateSummary();
+</script><script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW:', err));
+  });
+}
+</script>
+</body></html>
